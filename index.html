@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Tracker BR - Seu Treino Inteligente</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#38bdf8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --accent: #38bdf8;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+        }
+
+        .nav-blur {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+            box-shadow: 0 4px 14px 0 rgba(14, 165, 233, 0.39);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+
+        .timer-glow {
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input,
+        select {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+        }
+
+        .photo-card img {
+            object-fit: cover;
+            width: 100%;
+            height: 200px;
+            border-radius: 1rem;
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.4s ease forwards;
+        }
+    </style>
+</head>
+
+<body class="pb-24">
+
+    <!-- Header -->
+    <header class="p-6 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-white">Gym Tracker <span class="text-sky-400">BR</span></h1>
+            <p class="text-slate-400 text-sm" id="current-date"></p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-sky-500/20 flex items-center justify-center border border-sky-500/30">
+            <i data-lucide="user" class="w-5 h-5 text-sky-400"></i>
+        </div>
+    </header>
+
+    <!-- Main Content Containers -->
+    <main id="main-content" class="px-6">
+
+        <!-- DASHBOARD (INÍCIO) -->
+        <section id="view-home" class="animate-fade">
+            <div class="glass p-6 mb-6 overflow-hidden relative">
+                <div class="relative z-10">
+                    <h2 class="text-xl font-bold mb-2">Pronto para o treino?</h2>
+                    <p class="text-slate-400 text-sm mb-4">Seu último treino foi Peito & Tríceps há 2 dias.</p>
+                    <button onclick="switchView('workouts')"
+                        class="btn-primary px-6 py-2 rounded-xl font-semibold">Iniciar Novo Treino</button>
+                </div>
+                <i data-lucide="dumbbell" class="absolute -right-4 -bottom-4 w-32 h-32 text-white/5 rotate-12"></i>
+            </div>
+
+            <h3 class="font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-5 h-5 text-sky-400"></i>
+                Progresso Semanal
+            </h3>
+            <div class="grid grid-cols-7 gap-2 mb-6 text-center">
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] text-slate-500 mb-1">SEG</span>
+                    <div class="w-8 h-8 rounded-full bg-sky-500 flex items-center justify-center text-[10px] font-bold">
+                        ✓</div>
+                </div>
+                <!-- Outros dias... simplificado para demo -->
+                <div class="flex flex-col items-center"><span class="text-[10px] text-slate-500 mb-1">TER</span>
+                    <div
+                        class="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    </div>
+                </div>
+                <div class="flex flex-col items-center"><span class="text-[10px] text-slate-500 mb-1">QUA</span>
+                    <div class="w-8 h-8 rounded-full bg-sky-500 flex items-center justify-center text-[10px] font-bold">
+                        ✓</div>
+                </div>
+                <div class="flex flex-col items-center"><span class="text-[10px] text-slate-500 mb-1">QUI</span>
+                    <div
+                        class="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    </div>
+                </div>
+                <div class="flex flex-col items-center"><span class="text-[10px] text-slate-500 mb-1">SEX</span>
+                    <div
+                        class="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    </div>
+                </div>
+                <div class="flex flex-col items-center"><span class="text-[10px] text-slate-500 mb-1">SAB</span>
+                    <div
+                        class="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    </div>
+                </div>
+                <div class="flex flex-col items-center"><span class="text-[10px] text-slate-500 mb-1">DOM</span>
+                    <div
+                        class="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold">Fotos Recentes</h3>
+                <button onclick="switchView('gallery')" class="text-sky-400 text-xs font-semibold">Ver Tudo</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4" id="recent-photos">
+                <!-- Fotos inseridas via JS -->
+                <div class="glass h-32 flex flex-col items-center justify-center text-slate-500 border-dashed border-2 border-slate-700 cursor-pointer"
+                    onclick="switchView('gallery')">
+                    <i data-lucide="plus" class="w-6 h-6 mb-1"></i>
+                    <span class="text-[10px]">Nova Foto</span>
+                </div>
+                <div class="glass h-32 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=300&auto=format&fit=crop"
+                        class="w-full h-full object-cover opacity-60">
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKOUTS (TREINOS) -->
+        <section id="view-workouts" class="animate-fade hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Meus Treinos</h2>
+                <button onclick="showWorkoutModal()"
+                    class="w-10 h-10 rounded-full btn-primary flex items-center justify-center">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div id="workout-list" class="space-y-4">
+                <!-- Lista de treinos via JS -->
+            </div>
+        </section>
+
+        <!-- GALLERY (GALERIA) -->
+        <section id="view-gallery" class="animate-fade hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Progresso Visual</h2>
+                <label class="w-10 h-10 rounded-full btn-primary flex items-center justify-center cursor-pointer">
+                    <i data-lucide="camera" class="w-6 h-6"></i>
+                    <input type="file" class="hidden" id="photo-upload" accept="image/*"
+                        onchange="handlePhotoUpload(this)">
+                </label>
+            </div>
+
+            <div id="photo-grid" class="grid grid-cols-2 gap-4">
+                <!-- Fotos via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- REST TIMER OVERLAY -->
+    <div id="rest-timer"
+        class="fixed inset-x-0 bottom-24 mx-6 glass p-4 transform translate-y-32 transition-transform duration-500 flex items-center justify-between z-40 hidden">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full border-4 border-sky-500/30 flex items-center justify-center relative">
+                <svg class="absolute inset-0 w-full h-full -rotate-90">
+                    <circle id="timer-progress" cx="24" cy="24" r="21" fill="transparent" stroke="#38bdf8"
+                        stroke-width="4" stroke-dasharray="132" stroke-dashoffset="0"></circle>
+                </svg>
+                <i data-lucide="timer" class="w-6 h-6 text-sky-400"></i>
+            </div>
+            <div>
+                <p class="text-xs text-slate-400 uppercase tracking-wider font-bold">Descanso</p>
+                <p class="text-2xl font-bold timer-glow" id="timer-display">00:60</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="adjustTimer(-10)"
+                class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-xs">-10s</button>
+            <button onclick="adjustTimer(10)"
+                class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-xs">+10s</button>
+            <button onclick="stopRestTimer()"
+                class="w-10 h-10 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center">
+                <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 nav-blur px-6 py-4 flex justify-around items-center z-50">
+        <button onclick="switchView('home')" class="nav-item flex flex-col items-center gap-1 text-sky-400"
+            id="nav-home">
+            <i data-lucide="layout-grid" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Início</span>
+        </button>
+        <button onclick="switchView('workouts')" class="nav-item flex flex-col items-center gap-1 text-slate-500"
+            id="nav-workouts">
+            <i data-lucide="dumbbell" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Treinos</span>
+        </button>
+        <button onclick="startRestTimer(60)" class="flex flex-col items-center -mt-10">
+            <div
+                class="w-14 h-14 btn-primary rounded-full flex items-center justify-center shadow-lg shadow-sky-500/40">
+                <i data-lucide="timer" class="w-7 h-7 text-white"></i>
+            </div>
+            <span class="text-[10px] font-bold mt-2 text-slate-400">Descanso</span>
+        </button>
+        <button onclick="switchView('gallery')" class="nav-item flex flex-col items-center gap-1 text-slate-500"
+            id="nav-gallery">
+            <i data-lucide="camera" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Fotos</span>
+        </button>
+        <button class="nav-item flex flex-col items-center gap-1 text-slate-500">
+            <i data-lucide="settings" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Perfil</span>
+        </button>
+    </nav>
+
+    <!-- Workout Modal (Simplified) -->
+    <div id="workout-modal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-6 hidden">
+        <div class="glass w-full max-w-md p-6 animate-fade">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Novo Treino</h3>
+                <button onclick="hideWorkoutModal()"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1 uppercase font-bold">Nome do Treino</label>
+                    <input type="text" id="workout-name" placeholder="Ex: Treino A - Costas"
+                        class="w-full p-4 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1 uppercase font-bold">Exercícios (um por
+                        linha)</label>
+                    <textarea id="workout-exercises" rows="4" placeholder="Ex: Puxada Alta&#10;Remada Curvada"
+                        class="w-full p-4 rounded-xl outline-none focus:ring-2 focus:ring-sky-500 bg-white/5 border border-white/10 text-white"></textarea>
+                </div>
+                <button onclick="saveWorkout()" class="btn-primary w-full py-4 rounded-xl font-bold mt-4">Salvar
+                    Treino</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicialização dos ícones Lucide
+        lucide.createIcons();
+
+        // Dados do App
+        let state = {
+            workouts: JSON.parse(localStorage.getItem('gym_workouts')) || [],
+            photos: JSON.parse(localStorage.getItem('gym_photos')) || [],
+            currentTimer: null,
+            timerValue: 0,
+            timerTotal: 0
+        };
+
+        // Gerenciamento de Visualização (Navegação)
+        function switchView(view) {
+            document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+
+            // Atualizar cor dos ícones da nav
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.replace('text-sky-400', 'text-slate-500'));
+            document.getElementById(`nav-${view}`).classList.replace('text-slate-500', 'text-sky-400');
+
+            if (view === 'workouts') renderWorkouts();
+            if (view === 'gallery') renderGallery();
+        }
+
+        // --- MÓDULO DE TREINOS ---
+        function showWorkoutModal() { document.getElementById('workout-modal').classList.remove('hidden'); }
+        function hideWorkoutModal() { document.getElementById('workout-modal').classList.add('hidden'); }
+
+        function saveWorkout() {
+            const name = document.getElementById('workout-name').value;
+            const exercisesTxt = document.getElementById('workout-exercises').value;
+            if (!name || !exercisesTxt) return alert('Preecha tudo!');
+
+            const exercises = exercisesTxt.split('\n').filter(e => e.trim() !== '').map(e => ({
+                name: e, sets: 0, weight: 0
+            }));
+
+            state.workouts.push({ id: Date.now(), name, exercises });
+            localStorage.setItem('gym_workouts', JSON.stringify(state.workouts));
+
+            hideWorkoutModal();
+            renderWorkouts();
+
+            document.getElementById('workout-name').value = '';
+            document.getElementById('workout-exercises').value = '';
+        }
+
+        function renderWorkouts() {
+            const list = document.getElementById('workout-list');
+            list.innerHTML = '';
+
+            if (state.workouts.length === 0) {
+                list.innerHTML = `<div class="p-10 text-center text-slate-500">Nenhum treino salvo ainda. Clique no + para começar!</div>`;
+                return;
+            }
+
+            state.workouts.reverse().forEach(workout => {
+                const card = document.createElement('div');
+                card.className = 'glass p-5 animate-fade';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="font-bold text-lg">${workout.name}</h4>
+                        <button onclick="deleteWorkout(${workout.id})" class="text-red-400/50 hover:text-red-400 text-xs">Excluir</button>
+                    </div>
+                    <div class="space-y-3">
+                        ${workout.exercises.map(ex => `
+                            <div class="flex justify-between items-center bg-white/5 p-3 rounded-lg border border-white/5">
+                                <span class="text-sm font-medium">${ex.name}</span>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-[10px] text-slate-400 uppercase font-bold">4 SÉRIES</span>
+                                    <div class="w-1 h-1 rounded-full bg-slate-700"></div>
+                                    <span class="text-sky-400 text-sm font-bold">12 REPS</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="w-full mt-4 py-2 border border-sky-500/30 rounded-lg text-sky-400 text-sm font-bold hover:bg-sky-500/10 transition-colors">Abrir Treino</button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function deleteWorkout(id) {
+            state.workouts = state.workouts.filter(w => w.id !== id);
+            localStorage.setItem('gym_workouts', JSON.stringify(state.workouts));
+            renderWorkouts();
+        }
+
+        // --- MÓDULO DE FOTOS ---
+        function handlePhotoUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    state.photos.push({
+                        id: Date.now(),
+                        url: e.target.result,
+                        date: new Date().toLocaleDateString('pt-BR')
+                    });
+                    localStorage.setItem('gym_photos', JSON.stringify(state.photos));
+                    renderGallery();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('photo-grid');
+            grid.innerHTML = '';
+
+            state.photos.forEach(photo => {
+                const card = document.createElement('div');
+                card.className = 'glass photo-card relative animate-fade';
+                card.innerHTML = `
+                    <img src="${photo.url}" alt="Progresso">
+                    <div class="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-md p-2 rounded-lg flex justify-between items-center text-[10px] font-bold">
+                        <span>${photo.date}</span>
+                        <button onclick="deletePhoto(${photo.id})" class="text-red-400">Remover</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function deletePhoto(id) {
+            state.photos = state.photos.filter(p => p.id !== id);
+            localStorage.setItem('gym_photos', JSON.stringify(state.photos));
+            renderGallery();
+        }
+
+        // --- CRONÔMETRO DE DESCANSO ---
+        function startRestTimer(seconds) {
+            clearInterval(state.currentTimer);
+            state.timerValue = seconds;
+            state.timerTotal = seconds;
+
+            const overlay = document.getElementById('rest-timer');
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.remove('translate-y-32'), 10);
+
+            updateTimerUI();
+
+            state.currentTimer = setInterval(() => {
+                state.timerValue--;
+                updateTimerUI();
+                if (state.timerValue <= 0) {
+                    stopRestTimer();
+                    const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3');
+                    audio.play();
+                }
+            }, 1000);
+        }
+
+        function stopRestTimer() {
+            clearInterval(state.currentTimer);
+            const overlay = document.getElementById('rest-timer');
+            overlay.classList.add('translate-y-32');
+            setTimeout(() => overlay.classList.add('hidden'), 500);
+        }
+
+        function adjustTimer(amt) {
+            state.timerValue = Math.max(0, state.timerValue + amt);
+            state.timerTotal = Math.max(state.timerTotal, state.timerValue);
+            updateTimerUI();
+        }
+
+        function updateTimerUI() {
+            const minutes = Math.floor(state.timerValue / 60);
+            const seconds = state.timerValue % 60;
+            document.getElementById('timer-display').innerText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            const progressCircle = document.getElementById('timer-progress');
+            const circumference = 132;
+            const offset = (state.timerValue / state.timerTotal) * circumference;
+            progressCircle.style.strokeDashoffset = circumference - offset;
+        }
+
+        // Data Atual
+        const options = { weekday: 'long', day: 'numeric', month: 'long' };
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('pt-BR', options);
+
+        // Registro de Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registrado!', reg))
+                    .catch(err => console.log('Erro no SW', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
